@@ -10,4 +10,4 @@
 <img height="20" src="https://img.shields.io/badge/-Aprovan-blue?style=flat-square&logo=Linkedin&logoColor=white&link=https://www.linkedin.com/company/aprovan)" alt="Aprovan LinkedIn">
 </a>
 
-Code behind <a href="https://aprovan.com">Aprovan</a>, the one-stop-shop for custom software solutions
+Build what's next
