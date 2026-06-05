@@ -1,0 +1,71 @@
+name: Publish Packages
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version to use
+        type: string
+        default: '20'
+      pnpm-version:
+        description: pnpm version to use (empty = read from packageManager field)
+        type: string
+        default: ''
+      registry-url:
+        description: npm registry URL
+        type: string
+        default: 'https://registry.npmjs.org'
+      publish-tag:
+        description: npm dist-tag for the release (e.g. latest, dev, next)
+        type: string
+        default: 'latest'
+      working-directory:
+        description: Working directory for install/build/publish commands
+        type: string
+        default: '.'
+    secrets:
+      npm-token:
+        description: npm auth token for publishing
+        required: true
+
+env:
+  HUSKY: 0
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ inputs.pnpm-version || '' }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          registry-url: ${{ inputs.registry-url }}
+          cache: pnpm
+          cache-dependency-path: ${{ inputs.working-directory }}/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm run build
+
+      - name: Publish packages
+        run: pnpm -r publish --no-git-checks --access public --tag ${{ inputs.publish-tag }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.npm-token }}
